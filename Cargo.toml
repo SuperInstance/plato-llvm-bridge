@@ -1,0 +1,14 @@
+[package]
+name = "plato-llvm-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "PLATO tile → LLVM IR → AVX-512 native constraint checker"
+repository = "https://github.com/SuperInstance/plato-llvm-bridge"
+
+[dependencies]
+# For constraint parsing
+regex = "1.10"
+thiserror = "1.0"
+
+[dev-dependencies]
+criterion = "0.5"
