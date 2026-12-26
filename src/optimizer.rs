@@ -31,7 +31,7 @@ impl ConstraintOptimizer {
         let n = constraints.len();
         let k = ((n as f64) * 0.7) as usize; // optimal k for bloom
         let m = ((n as f64) * 8.0) as usize; // 8 bits per element
-        
+
         BloomParams {
             size_bits: m,
             hash_count: k,
