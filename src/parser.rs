@@ -1,12 +1,14 @@
 //! PLATO tile → constraint AST parser
 
+use std::fmt;
+
 use regex::Regex;
+
 use crate::emitter::{Constraint, ConstraintOp};
 
 pub struct ConstraintParser {
     range_re: Regex,
     enum_re: Regex,
-    and_re: Regex,
 }
 
 impl ConstraintParser {
@@ -14,7 +16,6 @@ impl ConstraintParser {
         Self {
             range_re: Regex::new(r"(\w+)\s*∈\s*\[(\d+),\s*(\d+)\]").unwrap(),
             enum_re: Regex::new(r"(\w+)\s*∈\s*\{([^}]+)\}").unwrap(),
-            and_re: Regex::new(r"AND\s*\(([^)]+)\)").unwrap(),
         }
     }
 
@@ -34,7 +35,10 @@ impl ConstraintParser {
         // Try enum constraint: "status ∈ {active, paused, closed}"
         if let Some(caps) = self.enum_re.captures(tile) {
             let name = caps.get(1).unwrap().as_str().to_string();
-            let variants: Vec<i64> = caps.get(2).unwrap().as_str()
+            let variants: Vec<i64> = caps
+                .get(2)
+                .unwrap()
+                .as_str()
                 .split(',')
                 .filter_map(|s| s.trim().parse().ok())
                 .collect();
@@ -50,9 +54,9 @@ impl ConstraintParser {
     /// Parse multiple constraints from a tile
     pub fn parse_multi(&self, tile: &str) -> Vec<Constraint> {
         let mut constraints = Vec::new();
-        
+
         // Split by semicolons or newlines
-        for part in tile.split(|c| c == ';' || c == '\n') {
+        for part in tile.split([';', '\n']) {
             let part = part.trim();
             if !part.is_empty() {
                 if let Ok(c) = self.parse(part) {
@@ -60,10 +64,24 @@ impl ConstraintParser {
                 }
             }
         }
-        
+
         constraints
     }
 }
 
 #[derive(Debug)]
 pub struct ParseError(String);
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl std::error::Error for ParseError {}
+
+impl Default for ConstraintParser {
+    fn default() -> Self {
+        Self::new()
+    }
+}
